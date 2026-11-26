@@ -264,7 +264,7 @@ export default function HomeCatalog() {
       </div>
       <header className="nav">
         <a className="brand" href="/">
-          <strong>Book Haven</strong>
+          <strong>Shine Book shop</strong>
           <span>PHNOM PENH</span>
         </a>
         <form
@@ -562,7 +562,7 @@ export default function HomeCatalog() {
       <footer id="about">
         <div className="foot-grid">
           <div>
-            <p className="foot-brand">Book Haven</p>
+            <p className="foot-brand">Shine Book shop</p>
             <p>
               Cambodia&apos;s curated online bookstore with nationwide delivery and secure Bakong KHQR checkout. Preserving cultural memory, inspiring curious minds, and connecting readers from Phnom Penh to every province.
             </p>
@@ -622,7 +622,7 @@ export default function HomeCatalog() {
           <span>Phnom Penh, Cambodia</span>
         </div>
         <div className="legal">
-          <span>© 2024 Book Haven Cambodia. All rights reserved.</span>
+          <span>© 2024 Shine Book shop Cambodia. All rights reserved.</span>
           <nav>
             <a href="#about">Terms of Service</a>
             <a href="#about">Privacy Policy</a>

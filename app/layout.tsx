@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Book Haven — Literary Catalog",
+  title: "Shine Book shop — Literary Catalog",
   description:
     "Cambodia's curated online bookstore. Browse the literary catalog and pay with Bakong KHQR.",
 };
