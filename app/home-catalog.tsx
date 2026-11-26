@@ -146,6 +146,17 @@ const DEPARTMENTS = [
 
 const INITIAL_CHIPS = ["Khmer History", "In Stock", "Under $20"];
 
+const FACETS: Record<string, { languages: Array<"khmer" | "english" | "bilingual">; binding: "paperback" | "cloth" | "collector" }> = {
+  "a-history-of-cambodia": { languages: ["khmer", "english"], binding: "paperback" },
+  "the-gate": { languages: ["khmer", "english"], binding: "paperback" },
+  "building-a-second-brain": { languages: ["english"], binding: "paperback" },
+  "thinking-fast-and-slow": { languages: ["english"], binding: "paperback" },
+  "when-clouds-fell": { languages: ["khmer", "english"], binding: "paperback" },
+  sapiens: { languages: ["english"], binding: "paperback" },
+  "the-little-prince": { languages: ["khmer", "bilingual"], binding: "paperback" },
+  "deep-work": { languages: ["english"], binding: "cloth" },
+};
+
 function money(n: number) {
   return `$${n.toFixed(2)}`;
 }
@@ -205,6 +216,7 @@ export default function HomeCatalog() {
   const [paperback, setPaperback] = useState(true);
   const [cloth, setCloth] = useState(false);
   const [collector, setCollector] = useState(false);
+  const [minRating, setMinRating] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const [email, setEmail] = useState("");
   const [showEmpty, setShowEmpty] = useState(false);
@@ -215,6 +227,16 @@ export default function HomeCatalog() {
       if (q && !`${book.title} ${book.author} ${book.category}`.toLowerCase().includes(q)) return false;
       if (deptFilters && book.department !== department) return false;
       if (appliedRange && (book.price < appliedRange[0] || book.price > appliedRange[1])) return false;
+      const facet = FACETS[book.id];
+      const matchesFulfillment = inStock || (express && false) || (preorder && false);
+      if (!matchesFulfillment) return false;
+      const languages = [khmer && "khmer", english && "english", bilingual && "bilingual"].filter(Boolean) as string[];
+      if (!languages.some((language) => (facet.languages as string[]).includes(language))) return false;
+      const bindings = [paperback && "paperback", cloth && "cloth", collector && "collector"].filter(Boolean) as string[];
+      if (!bindings.includes(facet.binding)) return false;
+      if (minRating != null && book.rating < minRating) return false;
+      if (chips.includes("Khmer History") && !/khmer|history/i.test(`${book.category} ${book.department}`)) return false;
+      if (chips.includes("Under $20") && book.price >= 20) return false;
       return true;
     });
     if (sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
@@ -222,10 +244,12 @@ export default function HomeCatalog() {
     if (sort === "title") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
     if (sort === "rating") list = [...list].sort((a, b) => b.rating - a.rating);
     return list;
-  }, [query, headerQuery, sort, department, deptFilters, appliedRange]);
+  }, [query, headerQuery, sort, department, deptFilters, appliedRange, inStock, express, preorder, khmer, english, bilingual, paperback, cloth, collector, minRating, chips]);
 
-  const visible = page === 1 ? books.slice(0, perPage) : [];
-  const shownCount = query || headerQuery || deptFilters || appliedRange ? books.length : 124;
+  const pageCount = Math.max(1, Math.ceil(books.length / perPage));
+  const safePage = Math.min(page, pageCount);
+  const visible = books.slice((safePage - 1) * perPage, safePage * perPage);
+  const shownCount = books.length;
 
   function reset() {
     setQuery("");
@@ -246,6 +270,7 @@ export default function HomeCatalog() {
     setPaperback(true);
     setCloth(false);
     setCollector(false);
+    setMinRating(null);
     setPage(1);
     setNote("");
   }
@@ -455,8 +480,8 @@ export default function HomeCatalog() {
           <label className="check"><input type="checkbox" checked={collector} onChange={(e) => setCollector(e.target.checked)} /><b>Special Collector&apos;s Edition</b><em>6</em></label>
 
           <h3>RATING FILTER</h3>
-          <label className="stars-row"><input type="radio" name="rating" /> <Stars value={4} /> &amp; up (86)</label>
-          <label className="stars-row"><input type="radio" name="rating" /> <Stars value={3} /> &amp; up (114)</label>
+          <label className="stars-row"><input type="radio" name="rating" checked={minRating === 4} onChange={() => { setMinRating(4); setPage(1); }} /> <Stars value={4} /> &amp; up (86)</label>
+          <label className="stars-row"><input type="radio" name="rating" checked={minRating === 3} onChange={() => { setMinRating(3); setPage(1); }} /> <Stars value={3} /> &amp; up (114)</label>
 
           <div className="khqr">
             <span aria-hidden>▣</span>
@@ -542,13 +567,13 @@ export default function HomeCatalog() {
               of 124 titles
             </div>
             <div className="pages">
-              <button type="button" onClick={() => setPage(1)} disabled={page === 1}>‹ Previous</button>
-              {[1, 2, 3, 4].map((n) => (
-                <button key={n} type="button" className={page === n ? "on" : ""} onClick={() => setPage(n)} aria-current={page === n ? "page" : undefined}>
+              <button type="button" onClick={() => setPage((n) => Math.max(1, n - 1))} disabled={safePage === 1}>‹ Previous</button>
+              {Array.from({ length: Math.min(4, pageCount) }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" className={safePage === n ? "on" : ""} onClick={() => setPage(n)} aria-current={safePage === n ? "page" : undefined}>
                   {n}
                 </button>
               ))}
-              <button type="button" onClick={() => setPage(2)}>Next ›</button>
+              <button type="button" onClick={() => setPage((n) => Math.min(pageCount, n + 1))} disabled={safePage >= pageCount}>Next ›</button>
             </div>
           </div>
 
