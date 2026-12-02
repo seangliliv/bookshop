@@ -496,7 +496,9 @@ footer li a { font-size: 12px; color: var(--muted); line-height: 18px; }
 .cart-promo-applied { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; color: var(--muted); font-size: 12px; }
 .cart-promo-applied strong { margin-left: auto; }
 .cart-promo-applied button { padding: 0; }
+.cart-summary .cart-delivery-row { margin: 8px 0 12px; }
 .cart-summary .cart-total { padding-top: 12px; border-top: 1px solid var(--line); color: var(--navy); font-weight: 700; }
+.cart-summary .cart-delivery-note { margin: 14px 0 8px; color: var(--gold); font-weight: 700; }
 .cart-empty { padding: 32px; text-align: center; }
 .cart-primary { display: inline-block; margin-top: 8px; padding: 10px 16px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 700; }
 .cart-error { margin: 0 0 16px; padding: 12px; border-radius: 4px; background: #fff0ef; color: #8b241f; font-size: 13px; }

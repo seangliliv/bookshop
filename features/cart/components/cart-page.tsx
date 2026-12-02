@@ -11,6 +11,9 @@ const PROMO_CODES = {
   SAVE5: { type: "fixed", value: 5, minimumSubtotal: 30 },
 } as const;
 
+const FREE_DELIVERY_THRESHOLD = 25;
+const DELIVERY_FEE = 1.5;
+
 type PromoCode = keyof typeof PROMO_CODES;
 
 function isPromoCode(code: string): code is PromoCode {
@@ -45,7 +48,9 @@ export default function CartPage() {
     : promo.type === "percentage"
       ? subtotal * (promo.value / 100)
       : promo.value;
-  const total = subtotal - discount;
+  const isFreeDelivery = subtotal > FREE_DELIVERY_THRESHOLD;
+  const deliveryFee = isFreeDelivery ? 0 : DELIVERY_FEE;
+  const total = subtotal - discount + deliveryFee;
 
   function applyPromo(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -174,10 +179,17 @@ export default function CartPage() {
                 <button type="button" onClick={removePromo}>Remove</button>
               </div>
             ) : null}
+            <div className="cart-delivery-row">
+              <span>Delivery</span>
+              <strong>{isFreeDelivery ? "Free" : formatMoney(deliveryFee)}</strong>
+            </div>
             <div className="cart-total">
               <span>Total</span>
               <strong>{formatMoney(total)}</strong>
             </div>
+            <p className="cart-delivery-note">
+              Free delivery across Phnom Penh on orders over $25.
+            </p>
             <p>Checkout and Bakong KHQR payment will be available soon.</p>
           </aside>
         </div>
