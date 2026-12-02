@@ -1,5 +1,5 @@
-import HomeCatalog from "./home-catalog";
+import CatalogPage from "@/features/catalog/components/catalog-page";
 
 export default function Page() {
-  return <HomeCatalog />;
+  return <CatalogPage />;
 }
