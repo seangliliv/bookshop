@@ -196,7 +196,30 @@ export default function CartPage() {
               <p className="cart-delivery-note">
                 Free delivery across Phnom Penh on orders over $25.
               </p>
-              <p>Checkout and Bakong KHQR payment will be available soon.</p>
+              <button
+                className="cart-checkout"
+                type="button"
+                disabled
+                aria-describedby="cart-checkout-status"
+              >
+                Proceed to Checkout
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                >
+                  <path
+                    d="M3 8h10m-4-4 4 4-4 4"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              <p id="cart-checkout-status">Checkout is not available yet.</p>
             </aside>
           </div>
         )}
