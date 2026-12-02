@@ -146,7 +146,6 @@ export const DEFAULT_CATALOG_STATE = {
   deptFilters: false,
   chips: INITIAL_CHIPS,
   saved: {},
-  cart: 3,
   page: 1,
   perPage: 8,
   minPrice: "5",

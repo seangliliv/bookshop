@@ -8,11 +8,11 @@ type BookCardProps = {
   book: Book;
   saved: boolean;
   savedBooks: Record<string, boolean>;
-  cartCount: number;
   update: UpdateCatalogState;
+  onAddToCart: (book: Book) => void;
 };
 
-export function BookCard({ book, saved, savedBooks, cartCount, update }: BookCardProps) {
+export function BookCard({ book, saved, savedBooks, update, onAddToCart }: BookCardProps) {
   return (
     <article className="card">
       <div className="cover-wrap">
@@ -53,12 +53,10 @@ export function BookCard({ book, saved, savedBooks, cartCount, update }: BookCar
             className="cart"
             type="button"
             aria-label={`Add ${book.title} to cart`}
-            onClick={() => {
-              update("cart", cartCount + 1);
-              update("note", `${book.title} added to cart`);
-            }}
+            onClick={() => onAddToCart(book)}
           >
             <BagIcon />
+            <span>Add to cart</span>
           </button>
         </div>
       </div>

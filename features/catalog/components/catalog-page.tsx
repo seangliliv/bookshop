@@ -8,9 +8,16 @@ import { CatalogToolbar } from "./catalog-toolbar";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { useCatalog } from "../hooks/use-catalog";
+import { useCart } from "@/features/cart/cart-provider";
 
 export default function CatalogPage() {
   const { state, update, books, visibleBooks, pageCount, safePage, reset } = useCatalog();
+  const { addItem } = useCart();
+
+  function handleAddToCart(book: (typeof books)[number]) {
+    addItem(book.id);
+    update("note", `${book.title} added to cart`);
+  }
 
   return (
     <>
@@ -35,8 +42,8 @@ export default function CatalogPage() {
                   book={book}
                   saved={Boolean(state.saved[book.id])}
                   savedBooks={state.saved}
-                  cartCount={state.cart}
                   update={update}
+                  onAddToCart={handleAddToCart}
                 />
               ))}
             </div>

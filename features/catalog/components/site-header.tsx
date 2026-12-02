@@ -2,6 +2,7 @@
 
 import { DEPARTMENTS } from "../data/books";
 import type { CatalogState, UpdateCatalogState } from "../types";
+import { useCart } from "@/features/cart/cart-provider";
 import { BagIcon } from "./catalog-icons";
 
 export function SiteHeader({
@@ -11,6 +12,8 @@ export function SiteHeader({
   state: CatalogState;
   update: UpdateCatalogState;
 }) {
+  const { itemCount } = useCart();
+
   return (
     <>
       <div className="topbar">
@@ -65,9 +68,9 @@ export function SiteHeader({
         </nav>
         <div className="tools">
           <button className="icon-btn" aria-label="Wishlist" type="button">♡</button>
-          <a className="bag" href="#catalog" aria-label={`Cart, ${state.cart} items`}>
+          <a className="bag" href="/cart" aria-label={`Cart, ${itemCount} items`}>
             <BagIcon />
-            <span className="badge">{state.cart}</span>
+            <span className="badge">{itemCount}</span>
           </a>
           <button className="member" type="button" aria-label="Account menu">
             <img src="/profile.png" alt="" />

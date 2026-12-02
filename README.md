@@ -9,6 +9,8 @@
   - `hooks/` owns catalog state and pagination.
   - `lib/` contains pure catalog filtering, sorting, and formatting helpers.
   - `types.ts` defines catalog domain types.
+- `features/cart/` contains the shared cart provider, cart state, and shopping bag page.
+  Cart contents are saved in the browser's local storage.
 - `public/` contains static images and book covers.
 
 Keep route files in `app/` thin. Add catalog behavior to the catalog feature rather

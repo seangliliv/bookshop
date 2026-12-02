@@ -22,7 +22,6 @@ export function useCatalog() {
       ...DEFAULT_CATALOG_STATE,
       chips: [...INITIAL_CHIPS],
       saved: current.saved,
-      cart: current.cart,
       email: current.email,
       showEmpty: current.showEmpty,
     }));

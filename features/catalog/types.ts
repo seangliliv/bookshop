@@ -38,7 +38,6 @@ export type CatalogState = {
   deptFilters: boolean;
   chips: string[];
   saved: Record<string, boolean>;
-  cart: number;
   page: number;
   perPage: number;
   minPrice: string;
