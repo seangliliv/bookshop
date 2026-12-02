@@ -1,12 +1,27 @@
 "use client";
 
 import Link from "next/link";
+import { useState, type FormEvent } from "react";
 import { BOOKS } from "@/features/catalog/data/books";
 import { formatMoney } from "@/features/catalog/lib/catalog";
 import { useCart } from "../cart-provider";
 
+const PROMO_CODES = {
+  BOOK10: { type: "percentage", value: 10 },
+  SAVE5: { type: "fixed", value: 5, minimumSubtotal: 30 },
+} as const;
+
+type PromoCode = keyof typeof PROMO_CODES;
+
+function isPromoCode(code: string): code is PromoCode {
+  return Object.hasOwn(PROMO_CODES, code);
+}
+
 export default function CartPage() {
   const { items, isLoaded, storageError, setQuantity, removeItem } = useCart();
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);
+  const [promoMessage, setPromoMessage] = useState("");
 
   if (!isLoaded) {
     return (
@@ -22,6 +37,42 @@ export default function CartPage() {
     return book ? [{ ...line, book }] : [];
   });
   const subtotal = cartLines.reduce((total, line) => total + line.book.price * line.quantity, 0);
+  const promo = appliedPromo ? PROMO_CODES[appliedPromo] : null;
+  const promoEligible =
+    promo?.type !== "fixed" || subtotal >= promo.minimumSubtotal;
+  const discount = !promo || !promoEligible
+    ? 0
+    : promo.type === "percentage"
+      ? subtotal * (promo.value / 100)
+      : promo.value;
+  const total = subtotal - discount;
+
+  function applyPromo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const code = promoInput.trim().toUpperCase();
+    if (!isPromoCode(code)) {
+      setPromoMessage("That promo code isn’t valid.");
+      return;
+    }
+
+    const selectedPromo = PROMO_CODES[code];
+    if (
+      selectedPromo.type === "fixed" &&
+      subtotal < selectedPromo.minimumSubtotal
+    ) {
+      setPromoMessage(`This code applies to orders of ${formatMoney(selectedPromo.minimumSubtotal)} or more.`);
+      return;
+    }
+
+    setAppliedPromo(code);
+    setPromoInput(code);
+    setPromoMessage(`${code} applied successfully.`);
+  }
+
+  function removePromo() {
+    setAppliedPromo(null);
+    setPromoMessage("Promo code removed.");
+  }
 
   return (
     <main className="cart-page">
@@ -92,6 +143,40 @@ export default function CartPage() {
             <div>
               <span>Subtotal</span>
               <strong>{formatMoney(subtotal)}</strong>
+            </div>
+            <form className="cart-promo-form" onSubmit={applyPromo}>
+              <label htmlFor="cart-promo-code">Promo code</label>
+              <div className="cart-promo-controls">
+                <input
+                  id="cart-promo-code"
+                  name="promoCode"
+                  type="text"
+                  autoComplete="off"
+                  placeholder="Enter code"
+                  value={promoInput}
+                  onChange={(event) => {
+                    setPromoInput(event.target.value);
+                    setPromoMessage("");
+                  }}
+                />
+                <button type="submit">Apply</button>
+              </div>
+              <p className="cart-promo-message" aria-live="polite">
+                {appliedPromo && !promoEligible
+                  ? `${appliedPromo} requires an order of ${formatMoney(PROMO_CODES.SAVE5.minimumSubtotal)} or more.`
+                  : promoMessage}
+              </p>
+            </form>
+            {appliedPromo ? (
+              <div className="cart-promo-applied">
+                <span>Discount ({appliedPromo})</span>
+                <strong>−{formatMoney(discount)}</strong>
+                <button type="button" onClick={removePromo}>Remove</button>
+              </div>
+            ) : null}
+            <div className="cart-total">
+              <span>Total</span>
+              <strong>{formatMoney(total)}</strong>
             </div>
             <p>Checkout and Bakong KHQR payment will be available soon.</p>
           </aside>

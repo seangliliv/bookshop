@@ -486,6 +486,17 @@ footer li a { font-size: 12px; color: var(--muted); line-height: 18px; }
 .cart-summary div { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
 .cart-summary strong { color: var(--navy); }
 .cart-summary p, .cart-empty p { color: var(--muted); font-size: 12px; line-height: 18px; }
+.cart-promo-form { margin: 18px 0 12px; }
+.cart-promo-form label { display: block; margin-bottom: 6px; color: var(--navy); font-size: 12px; font-weight: 700; }
+.cart-promo-controls { display: flex; gap: 8px; }
+.cart-promo-controls input { min-width: 0; flex: 1; padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; color: var(--navy); font: inherit; font-size: 12px; }
+.cart-promo-controls button, .cart-promo-applied button { border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.cart-promo-controls button { padding: 0 4px; }
+.cart-summary .cart-promo-message { min-height: 0; margin: 6px 0 0; color: var(--muted); }
+.cart-promo-applied { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; color: var(--muted); font-size: 12px; }
+.cart-promo-applied strong { margin-left: auto; }
+.cart-promo-applied button { padding: 0; }
+.cart-summary .cart-total { padding-top: 12px; border-top: 1px solid var(--line); color: var(--navy); font-weight: 700; }
 .cart-empty { padding: 32px; text-align: center; }
 .cart-primary { display: inline-block; margin-top: 8px; padding: 10px 16px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 700; }
 .cart-error { margin: 0 0 16px; padding: 12px; border-radius: 4px; background: #fff0ef; color: #8b241f; font-size: 13px; }
