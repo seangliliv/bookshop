@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { BOOKS } from "@/features/catalog/data/books";
+import { SiteNavigation } from "@/features/catalog/components/site-navigation";
 import { formatMoney } from "@/features/catalog/lib/catalog";
 import { useCart } from "../cart-provider";
 
@@ -28,10 +29,13 @@ export default function CartPage() {
 
   if (!isLoaded) {
     return (
-      <main className="cart-page">
-        <h1>Your shopping bag</h1>
-        <p>Loading your cart…</p>
-      </main>
+      <>
+        <SiteNavigation />
+        <main className="cart-page">
+          <h1>Your shopping bag</h1>
+          <p>Loading your cart…</p>
+        </main>
+      </>
     );
   }
 
@@ -80,120 +84,123 @@ export default function CartPage() {
   }
 
   return (
-    <main className="cart-page">
-      <div className="cart-heading">
-        <div>
-          <p className="kicker">YOUR SELECTION</p>
-          <h1>Shopping bag</h1>
+    <>
+      <SiteNavigation />
+      <main className="cart-page">
+        <div className="cart-heading">
+          <div>
+            <p className="kicker">YOUR SELECTION</p>
+            <h1>Shopping bag</h1>
+          </div>
+          <Link className="cart-continue" href="/">Continue shopping</Link>
         </div>
-        <Link className="cart-continue" href="/">Continue shopping</Link>
-      </div>
 
-      {storageError ? <p className="cart-error" role="alert">{storageError}</p> : null}
+        {storageError ? <p className="cart-error" role="alert">{storageError}</p> : null}
 
-      {cartLines.length === 0 ? (
-        <section className="cart-empty">
-          <h2>Your bag is empty</h2>
-          <p>Browse the catalog and add a book when you find something you love.</p>
-          <Link className="cart-primary" href="/">Browse books</Link>
-        </section>
-      ) : (
-        <div className="cart-layout">
-          <section className="cart-items" aria-label="Items in your shopping bag">
-            {cartLines.map(({ book, quantity }) => (
-              <article className="cart-line" key={book.id}>
-                <div className="cart-cover">
-                  <img src={book.cover} alt="" style={book.crop} />
-                </div>
-                <div className="cart-line-info">
-                  <p className="cat">{book.category}</p>
-                  <h2>{book.title}</h2>
-                  <p className="author">{book.author}</p>
-                  <strong className="cart-line-price">{formatMoney(book.price)}</strong>
-                </div>
-                <div className="cart-line-actions">
-                  <div className="cart-quantity" aria-label={`Quantity for ${book.title}`}>
+        {cartLines.length === 0 ? (
+          <section className="cart-empty">
+            <h2>Your bag is empty</h2>
+            <p>Browse the catalog and add a book when you find something you love.</p>
+            <Link className="cart-primary" href="/">Browse books</Link>
+          </section>
+        ) : (
+          <div className="cart-layout">
+            <section className="cart-items" aria-label="Items in your shopping bag">
+              {cartLines.map(({ book, quantity }) => (
+                <article className="cart-line" key={book.id}>
+                  <div className="cart-cover">
+                    <img src={book.cover} alt="" style={book.crop} />
+                  </div>
+                  <div className="cart-line-info">
+                    <p className="cat">{book.category}</p>
+                    <h2>{book.title}</h2>
+                    <p className="author">{book.author}</p>
+                    <strong className="cart-line-price">{formatMoney(book.price)}</strong>
+                  </div>
+                  <div className="cart-line-actions">
+                    <div className="cart-quantity" aria-label={`Quantity for ${book.title}`}>
+                      <button
+                        type="button"
+                        aria-label={`Decrease ${book.title} quantity`}
+                        disabled={quantity <= 1}
+                        onClick={() => setQuantity(book.id, quantity - 1)}
+                      >
+                        −
+                      </button>
+                      <span>{quantity}</span>
+                      <button
+                        type="button"
+                        aria-label={`Increase ${book.title} quantity`}
+                        onClick={() => setQuantity(book.id, quantity + 1)}
+                      >
+                        +
+                      </button>
+                    </div>
                     <button
+                      className="cart-remove"
                       type="button"
-                      aria-label={`Decrease ${book.title} quantity`}
-                      disabled={quantity <= 1}
-                      onClick={() => setQuantity(book.id, quantity - 1)}
+                      onClick={() => removeItem(book.id)}
                     >
-                      −
-                    </button>
-                    <span>{quantity}</span>
-                    <button
-                      type="button"
-                      aria-label={`Increase ${book.title} quantity`}
-                      onClick={() => setQuantity(book.id, quantity + 1)}
-                    >
-                      +
+                      Remove
                     </button>
                   </div>
-                  <button
-                    className="cart-remove"
-                    type="button"
-                    onClick={() => removeItem(book.id)}
-                  >
-                    Remove
-                  </button>
-                </div>
-                <strong className="cart-line-total">{formatMoney(book.price * quantity)}</strong>
-              </article>
-            ))}
-          </section>
+                  <strong className="cart-line-total">{formatMoney(book.price * quantity)}</strong>
+                </article>
+              ))}
+            </section>
 
-          <aside className="cart-summary">
-            <h2>Order summary</h2>
-            <div>
-              <span>Subtotal</span>
-              <strong>{formatMoney(subtotal)}</strong>
-            </div>
-            <form className="cart-promo-form" onSubmit={applyPromo}>
-              <label htmlFor="cart-promo-code">Promo code</label>
-              <div className="cart-promo-controls">
-                <input
-                  id="cart-promo-code"
-                  name="promoCode"
-                  type="text"
-                  autoComplete="off"
-                  placeholder="Enter code"
-                  value={promoInput}
-                  onChange={(event) => {
-                    setPromoInput(event.target.value);
-                    setPromoMessage("");
-                  }}
-                />
-                <button type="submit">Apply</button>
+            <aside className="cart-summary">
+              <h2>Order summary</h2>
+              <div>
+                <span>Subtotal</span>
+                <strong>{formatMoney(subtotal)}</strong>
               </div>
-              <p className="cart-promo-message" aria-live="polite">
-                {appliedPromo && !promoEligible
-                  ? `${appliedPromo} requires an order of ${formatMoney(PROMO_CODES.SAVE5.minimumSubtotal)} or more.`
-                  : promoMessage}
+              <form className="cart-promo-form" onSubmit={applyPromo}>
+                <label htmlFor="cart-promo-code">Promo code</label>
+                <div className="cart-promo-controls">
+                  <input
+                    id="cart-promo-code"
+                    name="promoCode"
+                    type="text"
+                    autoComplete="off"
+                    placeholder="Enter code"
+                    value={promoInput}
+                    onChange={(event) => {
+                      setPromoInput(event.target.value);
+                      setPromoMessage("");
+                    }}
+                  />
+                  <button type="submit">Apply</button>
+                </div>
+                <p className="cart-promo-message" aria-live="polite">
+                  {appliedPromo && !promoEligible
+                    ? `${appliedPromo} requires an order of ${formatMoney(PROMO_CODES.SAVE5.minimumSubtotal)} or more.`
+                    : promoMessage}
+                </p>
+              </form>
+              {appliedPromo ? (
+                <div className="cart-promo-applied">
+                  <span>Discount ({appliedPromo})</span>
+                  <strong>−{formatMoney(discount)}</strong>
+                  <button type="button" onClick={removePromo}>Remove</button>
+                </div>
+              ) : null}
+              <div className="cart-delivery-row">
+                <span>Delivery</span>
+                <strong>{isFreeDelivery ? "Free" : formatMoney(deliveryFee)}</strong>
+              </div>
+              <div className="cart-total">
+                <span>Total</span>
+                <strong>{formatMoney(total)}</strong>
+              </div>
+              <p className="cart-delivery-note">
+                Free delivery across Phnom Penh on orders over $25.
               </p>
-            </form>
-            {appliedPromo ? (
-              <div className="cart-promo-applied">
-                <span>Discount ({appliedPromo})</span>
-                <strong>−{formatMoney(discount)}</strong>
-                <button type="button" onClick={removePromo}>Remove</button>
-              </div>
-            ) : null}
-            <div className="cart-delivery-row">
-              <span>Delivery</span>
-              <strong>{isFreeDelivery ? "Free" : formatMoney(deliveryFee)}</strong>
-            </div>
-            <div className="cart-total">
-              <span>Total</span>
-              <strong>{formatMoney(total)}</strong>
-            </div>
-            <p className="cart-delivery-note">
-              Free delivery across Phnom Penh on orders over $25.
-            </p>
-            <p>Checkout and Bakong KHQR payment will be available soon.</p>
-          </aside>
-        </div>
-      )}
-    </main>
+              <p>Checkout and Bakong KHQR payment will be available soon.</p>
+            </aside>
+          </div>
+        )}
+      </main>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookDetailHeader } from "@/features/catalog/components/book-detail-header";
+import { SiteNavigation } from "@/features/catalog/components/site-navigation";
 import { BookDetailActions } from "@/features/catalog/components/book-detail-actions";
 import { Stars } from "@/features/catalog/components/catalog-icons";
 import { BOOKS } from "@/features/catalog/data/books";
@@ -18,7 +18,7 @@ export default async function BookDetailPage({
 
   return (
     <>
-      <BookDetailHeader />
+      <SiteNavigation />
       <main className="book-detail-page">
         <nav className="book-detail-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Catalog</Link>
