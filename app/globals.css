@@ -250,6 +250,7 @@ h1 {
 
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .card {
+  position: relative;
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 1px 1px rgba(0,0,0,.05);
@@ -307,6 +308,8 @@ h1 {
 .cat { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 0.55px; margin: 0 0 4px; }
 .meta h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--navy); }
 .meta h2 a:hover { text-decoration: underline; }
+.meta h2 a::after { content: ""; position: absolute; inset: 0; }
+.wish, .cart { z-index: 1; }
 .author { margin: 0 0 6px; color: var(--muted); font-size: 12px; line-height: 18px; }
 .rating { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
 .rating b { font-size: 11px; }
@@ -345,6 +348,27 @@ h1 {
 .list .card { flex-direction: row; gap: 16px; min-height: 0; }
 .list .cover-wrap { width: 140px; aspect-ratio: auto; height: 200px; flex-shrink: 0; }
 .list .meta { padding-top: 8px; }
+
+.book-detail-page { max-width: 1080px; margin: 0 auto; padding: 32px 48px 56px; }
+.book-detail-breadcrumb { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; color: var(--muted); font-size: 12px; }
+.book-detail-breadcrumb a { color: var(--gold); font-weight: 700; }
+.book-detail-layout { display: grid; grid-template-columns: minmax(240px, 360px) minmax(0, 1fr); gap: 48px; align-items: start; }
+.book-detail-cover { position: relative; overflow: hidden; aspect-ratio: 188 / 274; border-radius: 8px; background: var(--cream); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.book-detail-cover img { position: absolute; max-width: none; }
+.book-detail-cover .tag { position: absolute; top: 12px; left: 12px; }
+.book-detail-info { padding-top: 12px; }
+.book-detail-info h1 { margin: 8px 0; color: var(--navy); }
+.book-detail-author { margin: 0 0 16px; color: var(--muted); }
+.book-detail-rating { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.book-detail-rating span { color: var(--muted); }
+.book-detail-department { margin: 20px 0; color: var(--muted); font-size: 13px; }
+.book-detail-price { display: flex; align-items: center; gap: 8px; color: var(--navy); font-size: 24px; }
+.book-detail-price .was { font-size: 15px; }
+.book-detail-stock { margin: 6px 0 20px; color: var(--stock); font-size: 12px; font-weight: 700; }
+.book-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.book-detail-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; }
+.book-detail-actions > a { color: var(--gold); font-size: 13px; font-weight: 700; }
+.book-detail-status { flex-basis: 100%; color: var(--muted); font-size: 12px; }
 
 .pager {
   margin-top: 24px;
@@ -505,6 +529,9 @@ footer li a { font-size: 12px; color: var(--muted); line-height: 18px; }
 
 @media (max-width: 760px) {
   .cart-page { padding: 32px 20px; }
+  .book-detail-page { padding: 24px 20px 40px; }
+  .book-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .book-detail-cover { width: min(100%, 320px); justify-self: center; }
   .cart-layout { grid-template-columns: 1fr; }
   .cart-line { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; }
   .cart-cover { width: 64px; height: 92px; }

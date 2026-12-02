@@ -3,6 +3,7 @@
 import { formatMoney } from "../lib/catalog";
 import type { Book, UpdateCatalogState } from "../types";
 import { BagIcon, Heart, Stars } from "./catalog-icons";
+import Link from "next/link";
 
 type BookCardProps = {
   book: Book;
@@ -17,7 +18,9 @@ export function BookCard({ book, saved, savedBooks, update, onAddToCart }: BookC
     <article className="card">
       <div className="cover-wrap">
         <div className="cover">
-          <img src={book.cover} alt="" style={book.crop} />
+          <Link href={`/books/${book.id}`} aria-label={`View ${book.title} details`}>
+            <img src={book.cover} alt="" style={book.crop} />
+          </Link>
         </div>
         {book.badge ? <span className={`tag ${book.badge.tone}`}>{book.badge.label}</span> : null}
         <button
