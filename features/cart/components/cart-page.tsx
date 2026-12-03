@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { BOOKS } from "@/features/catalog/data/books";
+import { useEffect, useState, type FormEvent } from "react";
+import { fetchBooks } from "@/features/catalog/lib/api";
+import type { Book } from "@/features/catalog/types";
 import { SiteNavigation } from "@/features/catalog/components/site-navigation";
 import { formatMoney } from "@/features/catalog/lib/catalog";
 import { useCart } from "../cart-provider";
@@ -26,6 +27,13 @@ export default function CartPage() {
   const [promoInput, setPromoInput] = useState("");
   const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);
   const [promoMessage, setPromoMessage] = useState("");
+  const [books, setBooks] = useState<Book[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchBooks(controller.signal).then(setBooks).catch(() => setBooks([]));
+    return () => controller.abort();
+  }, []);
 
   if (!isLoaded) {
     return (
@@ -40,7 +48,7 @@ export default function CartPage() {
   }
 
   const cartLines = items.flatMap((line) => {
-    const book = BOOKS.find((item) => item.id === line.bookId);
+    const book = books.find((item) => item.id === line.bookId);
     return book ? [{ ...line, book }] : [];
   });
   const subtotal = cartLines.reduce((total, line) => total + line.book.price * line.quantity, 0);

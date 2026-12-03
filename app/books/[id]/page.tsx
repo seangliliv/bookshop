@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SiteNavigation } from "@/features/catalog/components/site-navigation";
 import { BookDetailActions } from "@/features/catalog/components/book-detail-actions";
 import { Stars } from "@/features/catalog/components/catalog-icons";
-import { BOOKS } from "@/features/catalog/data/books";
+import { fetchBook } from "@/features/catalog/lib/api";
 import { formatMoney } from "@/features/catalog/lib/catalog";
 
 export default async function BookDetailPage({
@@ -12,7 +12,7 @@ export default async function BookDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const book = BOOKS.find((item) => item.id === id);
+  const book = await fetchBook(id);
 
   if (!book) notFound();
 
