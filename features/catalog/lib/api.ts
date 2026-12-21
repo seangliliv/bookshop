@@ -32,6 +32,7 @@ function toBook(item: ApiBook): Book {
   return {
     ...item,
     was: item.was ?? undefined,
+    badge: item.badge ?? undefined,
     crop: CROPS[item.id] ?? { height: "100%", width: "100%", left: 0, top: 0 },
   };
 }

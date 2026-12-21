@@ -11,7 +11,17 @@
   - `types.ts` defines catalog domain types.
 - `features/cart/` contains the shared cart provider, cart state, and shopping bag page.
   Cart contents are saved in the browser's local storage.
+- `features/checkout/` is the checkout feature boundary.
+- `features/payment/` contains payment and payment-result UI boundaries.
+- `features/orders/` contains customer order-history UI boundaries.
+- `features/auth/` contains login, registration, and password-recovery UI boundaries.
 - `public/` contains static images and book covers.
+
+The corresponding routes are available in `app/checkout`, `app/payment`,
+`app/orders`, `app/login`, `app/register`, `app/forgot-password`, and
+`app/reset-password`. These route entry points are intentionally thin and
+delegate feature UI to `features/`; newly added placeholder screens are ready
+for design/behavior implementation.
 
 Keep route files in `app/` thin. Add catalog behavior to the catalog feature rather
 than putting data and UI logic back into a single page component.
