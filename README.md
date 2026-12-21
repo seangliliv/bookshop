@@ -17,6 +17,11 @@
 - `features/auth/` contains login, registration, and password-recovery UI boundaries.
 - `public/` contains static images and book covers.
 
+The auth screens currently use a browser-local demo implementation. Accounts
+and the active session are stored in local storage; this is for frontend
+development only and must be replaced with the production authentication API
+before release.
+
 The corresponding routes are available in `app/checkout`, `app/payment`,
 `app/orders`, `app/login`, `app/register`, `app/forgot-password`, and
 `app/reset-password`. These route entry points are intentionally thin and
