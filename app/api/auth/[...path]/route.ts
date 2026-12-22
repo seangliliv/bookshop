@@ -9,6 +9,8 @@ function backendUrl(path: string) {
     register: process.env.AUTH_REGISTER_PATH || "/api/auth/register",
     "verify-email": "/api/auth/verify-email",
     "verification-email": "/api/auth/verification-email",
+    me: "/api/auth/me",
+    logout: "/api/auth/logout",
   };
   const route = routes[path];
   if (!route) return "";
@@ -18,7 +20,7 @@ function backendUrl(path: string) {
 export async function POST(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
   const action = path[0];
-  if (!["login", "register", "verify-email", "verification-email"].includes(action)) {
+  if (!["login", "register", "verify-email", "verification-email", "logout"].includes(action)) {
     return NextResponse.json({ message: "Unsupported auth action." }, { status: 404 });
   }
   const url = backendUrl(action);
@@ -33,6 +35,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
       headers: {
         accept: "application/json",
         "content-type": "application/json",
+        ...(request.headers.has("cookie") ? { cookie: request.headers.get("cookie")! } : {}),
+        ...(request.headers.has("origin") ? { origin: request.headers.get("origin")! } : {}),
       },
       body,
       cache: "no-store",
@@ -79,6 +83,37 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
     return new NextResponse(responseBody || null, { status: upstream.status, headers });
   } catch (error) {
     console.error("Auth backend request failed", error);
+    return NextResponse.json(
+      { message: "Unable to reach the authentication service." },
+      { status: 502 },
+    );
+  }
+}
+
+export async function GET(_request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  const { path } = await context.params;
+  const action = path[0];
+  if (action !== "me") {
+    return NextResponse.json({ message: "Unsupported auth action." }, { status: 404 });
+  }
+  const url = backendUrl(action);
+
+  try {
+    const upstream = await fetch(url, {
+      method: "GET",
+      headers: {
+        accept: "application/json",
+        ...(_request.headers.has("cookie") ? { cookie: _request.headers.get("cookie")! } : {}),
+        ...(_request.headers.has("origin") ? { origin: _request.headers.get("origin")! } : {}),
+      },
+      cache: "no-store",
+    });
+    const responseBody = await upstream.text();
+    const headers = new Headers();
+    headers.set("content-type", upstream.headers.get("content-type") || "application/json");
+    return new NextResponse(responseBody || null, { status: upstream.status, headers });
+  } catch (error) {
+    console.error("Auth profile request failed", error);
     return NextResponse.json(
       { message: "Unable to reach the authentication service." },
       { status: 502 },

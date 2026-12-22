@@ -48,6 +48,45 @@ function saveSession(payload: ApiPayload) {
   const user = nestedValue(payload, ["user", "account", "profile"]);
   if (typeof token === "string") localStorage.setItem(TOKEN_KEY, token);
   if (user && typeof user === "object") localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  else if (typeof payload.email === "string") localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+}
+
+export async function fetchProfile(): Promise<{ ok: boolean; profile?: ApiPayload; message: string }> {
+  try {
+    const response = await fetch("/api/auth/me", {
+      method: "GET",
+      headers: { accept: "application/json" },
+      credentials: "include",
+      cache: "no-store",
+    });
+    const payload = await readResponse(response);
+    if (!response.ok) {
+      return { ok: false, message: responseMessage(payload, "Unable to load your profile.") };
+    }
+    if (typeof payload.email === "string") localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+    return { ok: true, profile: payload, message: "Profile loaded." };
+  } catch {
+    return { ok: false, message: "Unable to reach the authentication service." };
+  }
+}
+
+export async function logoutAccount(): Promise<AuthResult> {
+  try {
+    const response = await fetch("/api/auth/logout", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      credentials: "include",
+    });
+    const payload = await readResponse(response);
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    if (!response.ok) {
+      return { ok: false, message: responseMessage(payload, "Unable to sign out.") };
+    }
+    return { ok: true, message: responseMessage(payload, "Signed out successfully.") };
+  } catch {
+    return { ok: false, message: "Unable to reach the authentication service." };
+  }
 }
 
 async function postAuth(action: "login" | "register", body: ApiPayload): Promise<AuthResult & { payload?: ApiPayload }> {
@@ -89,7 +128,7 @@ export async function loginAccount(identifier: string, password: string): Promis
 export function requestPasswordReset(_identifier: string): AuthResult {
   return {
     ok: false,
-    message: "Forgot-password is not part of the register/login integration yet.",
+    message: "Password reset is not available because the deployed backend does not expose a password-reset endpoint.",
   };
 }
 
