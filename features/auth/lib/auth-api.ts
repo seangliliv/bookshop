@@ -56,6 +56,7 @@ async function postAuth(action: "login" | "register", body: ApiPayload): Promise
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
+      credentials: "include",
     });
     const payload = await readResponse(response);
     if (!response.ok) {
