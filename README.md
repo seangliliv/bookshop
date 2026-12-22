@@ -19,7 +19,7 @@
 
 The login and registration screens use a same-origin Next.js auth proxy that
 forwards requests to the configured production authentication API. Configure
-backend routes and the login identifier field through `.env.local.example`.
+backend routes.
 Successful login/register responses can provide an access token and user object
 under common response fields; these are stored in browser local storage.
 Forgot-password and reset-password remain to be connected to their backend
