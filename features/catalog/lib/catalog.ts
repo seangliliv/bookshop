@@ -39,7 +39,7 @@ export function filterAndSortBooks(books: Book[], state: CatalogState): Book[] {
     ) {
       return false;
     }
-    if (state.chips.includes("Under $20") && book.price >= 20) return false;
+    if (state.chips.includes("Under ៛80,000") && book.price >= 80000) return false;
     return true;
   });
 
@@ -62,5 +62,5 @@ export function filterAndSortBooks(books: Book[], state: CatalogState): Book[] {
 }
 
 export function formatMoney(amount: number): string {
-  return `$${amount.toFixed(2)}`;
+  return `៛${Math.round(amount).toLocaleString("en-US")}`;
 }
