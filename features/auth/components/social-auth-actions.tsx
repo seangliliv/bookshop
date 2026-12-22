@@ -53,7 +53,7 @@ export function SocialAuthActions({ mode }: { mode: "login" | "register" }) {
 
     const container = document.getElementById("telegram-login-container");
     if (!container) return;
-    container.innerHTML = "";
+    container.querySelectorAll("iframe, script").forEach((element) => element.remove());
     const script = document.createElement("script");
     script.src = "https://telegram.org/js/telegram-widget.js?22";
     script.async = true;
@@ -78,7 +78,14 @@ export function SocialAuthActions({ mode }: { mode: "login" | "register" }) {
           Google
         </button>
         {botUsername ? (
-          <div id="telegram-login-container" />
+          <div id="telegram-login-container" className="auth-telegram-widget">
+            <span className="auth-telegram-custom" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M21.5 3.2 2.7 10.4c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.5c.2.6.1.8.8.8.5 0 .8-.2 1.1-.5l2.6-2.5 5.4 4c1 .6 1.7.3 2-.9l3.6-17c.4-1.5-.6-2.1-2.1-1.5Zm-3.1 3.3-10 9.1-.4 4-1.8-5.5 12.2-7.6Z" fill="currentColor" />
+              </svg>
+              {mode === "login" ? "Log in with Telegram" : "Register with Telegram"}
+            </span>
+          </div>
         ) : (
           <button type="button" disabled onClick={() => undefined}>
             <b>➤</b> Telegram Login (configure bot)
