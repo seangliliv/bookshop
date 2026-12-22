@@ -747,8 +747,31 @@ body:has(.auth-page) { background: #fdfbf7; }
   overflow: hidden;
   border-radius: 12px;
   background: #54a9eb;
+  position: relative;
 }
-.auth-social #telegram-login-container iframe { max-width: 100%; width: 100% !important; }
+.auth-social #telegram-login-container iframe {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100% !important;
+  height: 42px !important;
+}
+.auth-telegram-custom {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #54a9eb;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.auth-telegram-custom svg { width: 19px; height: 19px; }
 .auth-social b { margin-right:8px; }
 .auth-divider { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; margin:14px 0 22px; color:#77736d; font-size:10px; }
 .auth-divider span { height:1px; background:#dedad1; }
