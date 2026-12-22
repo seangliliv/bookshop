@@ -1,6 +1,9 @@
 import type { Badge, Book } from "../types";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://bookshop-bakong-khqr-backend.vercel.app"
+).replace(/\/$/, "");
 
 type ApiBook = {
   id: string;

@@ -25,6 +25,10 @@ under common response fields; these are stored in browser local storage.
 Forgot-password and reset-password remain to be connected to their backend
 endpoints.
 
+For the current Vercel backend, set `AUTH_API_BASE_URL` and
+`NEXT_PUBLIC_API_URL` to `xxxx` is used by catalog requests; server-only auth variables
+need to be configured again in the frontend hosting provider for production.
+
 The corresponding routes are available in `app/checkout`, `app/payment`,
 `app/orders`, `app/login`, `app/register`, `app/forgot-password`, and
 `app/reset-password`. These route entry points are intentionally thin and
