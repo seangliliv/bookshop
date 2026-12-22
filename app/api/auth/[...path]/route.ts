@@ -4,22 +4,31 @@ const DEFAULT_API_BASE_URL = "https://bookshop-bakong-khqr-backend.vercel.app";
 
 function backendUrl(path: string) {
   const baseUrl = (process.env.AUTH_API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, "");
-  const route = path === "login"
-    ? (process.env.AUTH_LOGIN_PATH || "/api/auth/login")
-    : (process.env.AUTH_REGISTER_PATH || "/api/auth/register");
+  const routes: Record<string, string> = {
+    login: process.env.AUTH_LOGIN_PATH || "/api/auth/login",
+    register: process.env.AUTH_REGISTER_PATH || "/api/auth/register",
+    "verify-email": "/api/auth/verify-email",
+    "verification-email": "/api/auth/verification-email",
+  };
+  const route = routes[path];
+  if (!route) return "";
   return `${baseUrl}/${route.replace(/^\/+/, "")}`;
 }
 
 export async function POST(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
   const action = path[0];
-  if (action !== "login" && action !== "register") {
+  if (!["login", "register", "verify-email", "verification-email"].includes(action)) {
     return NextResponse.json({ message: "Unsupported auth action." }, { status: 404 });
+  }
+  const url = backendUrl(action);
+  if (!url) {
+    return NextResponse.json({ message: "Authentication route is not configured." }, { status: 404 });
   }
 
   try {
     const body = await request.text();
-    const upstream = await fetch(backendUrl(action), {
+    const upstream = await fetch(url, {
       method: "POST",
       headers: {
         accept: "application/json",
@@ -37,7 +46,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
     if (isCloudflareChallenge) {
       console.error("Authentication backend returned a Cloudflare challenge", {
         status: upstream.status,
-        url: backendUrl(action),
+        url,
       });
       return NextResponse.json(
         {
