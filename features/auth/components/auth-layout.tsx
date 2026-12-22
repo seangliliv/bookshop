@@ -54,7 +54,7 @@ export function AuthLayout({
           <a href="/#catalog">Best Sellers</a>
           <a href="/#about">About</a>
         </nav>
-        <div className="tools auth-tools"><span>♡</span><span>🛍</span></div>
+        <div className="tools auth-tools"><span>♡</span><span>🛍</span><span className="auth-member">Sophea C.⌄</span></div>
       </header>
 
       <nav className="auth-breadcrumb" aria-label="Breadcrumb">

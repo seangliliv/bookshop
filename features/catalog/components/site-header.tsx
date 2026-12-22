@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
 import { DEPARTMENTS } from "../data/books";
 import type { CatalogState, UpdateCatalogState } from "../types";
 import { useCart } from "@/features/cart/cart-provider";
-import { fetchProfile } from "@/features/auth/lib/auth-api";
 import { BagIcon } from "./catalog-icons";
 
 export function SiteHeader({
@@ -16,15 +13,6 @@ export function SiteHeader({
   update: UpdateCatalogState;
 }) {
   const { itemCount } = useCart();
-  const [signedInEmail, setSignedInEmail] = useState("");
-
-  useEffect(() => {
-    fetchProfile().then((result) => {
-      if (result.ok && typeof result.profile?.email === "string") {
-        setSignedInEmail(result.profile.email);
-      }
-    });
-  }, []);
 
   return (
     <>
@@ -84,13 +72,14 @@ export function SiteHeader({
             <BagIcon />
             <span className="badge">{itemCount}</span>
           </a>
-          <Link className="member" href="/profile" aria-label="Open account profile">
+          <button className="member" type="button" aria-label="Account menu">
+            <img src="/profile.png" alt="" />
             <span>
-              <b>{signedInEmail ? "My Account" : "Guest"}</b>
-              <small>{signedInEmail || "Sign in / Sign up"}</small>
+              <b>Sophea C.</b>
+              <small>Member</small>
             </span>
             ▾
-          </Link>
+          </button>
         </div>
       </header>
     </>
