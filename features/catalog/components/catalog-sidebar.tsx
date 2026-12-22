@@ -1,16 +1,17 @@
 "use client";
 
-import { DEPARTMENTS } from "../data/books";
-import type { CatalogState, UpdateCatalogState } from "../types";
+import type { CatalogState, Category, UpdateCatalogState } from "../types";
 import { Stars } from "./catalog-icons";
 
 type CatalogSidebarProps = {
   state: CatalogState;
   update: UpdateCatalogState;
   reset: () => void;
+  departments: Category[];
+  categoryOptions: string[];
 };
 
-export function CatalogSidebar({ state, update, reset }: CatalogSidebarProps) {
+export function CatalogSidebar({ state, update, reset, departments, categoryOptions }: CatalogSidebarProps) {
   function applyPriceRange(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const min = Number(state.minPrice);
@@ -28,7 +29,7 @@ export function CatalogSidebar({ state, update, reset }: CatalogSidebarProps) {
         <button className="reset" type="button" onClick={reset}>Reset</button>
       </div>
       <h3>DEPARTMENT</h3>
-      {DEPARTMENTS.map((dept) => (
+      {departments.map((dept) => (
         <button
           key={dept.name}
           type="button"
@@ -41,6 +42,33 @@ export function CatalogSidebar({ state, update, reset }: CatalogSidebarProps) {
         >
           <span>{state.department === dept.name ? <i className="dot" /> : null}{dept.name}</span>
           <em>{dept.count}</em>
+        </button>
+      ))}
+
+      <h3>CATEGORY</h3>
+      <button
+        type="button"
+        className={!state.categoryFilters || state.category === "all" ? "dept on" : "dept"}
+        onClick={() => {
+          update("category", "all");
+          update("categoryFilters", false);
+          update("page", 1);
+        }}
+      >
+        <span>All Categories</span>
+      </button>
+      {categoryOptions.map((category) => (
+        <button
+          key={category}
+          type="button"
+          className={state.categoryFilters && state.category === category ? "dept on" : "dept"}
+          onClick={() => {
+            update("category", category);
+            update("categoryFilters", true);
+            update("page", 1);
+          }}
+        >
+          <span>{state.categoryFilters && state.category === category ? <i className="dot" /> : null}{category}</span>
         </button>
       ))}
 

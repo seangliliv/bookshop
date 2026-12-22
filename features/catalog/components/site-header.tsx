@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { DEPARTMENTS } from "../data/books";
-import type { CatalogState, UpdateCatalogState } from "../types";
+import type { CatalogState, Category, UpdateCatalogState } from "../types";
 import { useCart } from "@/features/cart/cart-provider";
 import { fetchProfile } from "@/features/auth/lib/auth-api";
 import { BagIcon } from "./catalog-icons";
@@ -11,9 +10,11 @@ import { BagIcon } from "./catalog-icons";
 export function SiteHeader({
   state,
   update,
+  departments,
 }: {
   state: CatalogState;
   update: UpdateCatalogState;
+  departments: Category[];
 }) {
   const { itemCount } = useCart();
   const [signedInEmail, setSignedInEmail] = useState("");
@@ -53,9 +54,18 @@ export function SiteHeader({
             update("page", 1);
           }}
         >
-          <select aria-label="Search category" defaultValue="all">
+          <select
+            aria-label="Search department"
+            value={state.deptFilters ? state.department : "all"}
+            onChange={(event) => {
+              const department = event.target.value;
+              update("department", department);
+              update("deptFilters", department !== "all");
+              update("page", 1);
+            }}
+          >
             <option value="all">All Categories</option>
-            {DEPARTMENTS.map((department) => (
+            {departments.map((department) => (
               <option key={department.name}>{department.name}</option>
             ))}
           </select>

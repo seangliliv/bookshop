@@ -3,19 +3,23 @@
 import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_CATALOG_STATE, INITIAL_CHIPS } from "../data/books";
 import { filterAndSortBooks } from "../lib/catalog";
-import { fetchBooks } from "../lib/api";
-import type { Book, CatalogState, UpdateCatalogState } from "../types";
+import { fetchBooks, fetchCategories } from "../lib/api";
+import type { Book, CatalogState, Category, UpdateCatalogState } from "../types";
 
 export function useCatalog() {
   const [state, setState] = useState<CatalogState>(DEFAULT_CATALOG_STATE);
   const [sourceBooks, setSourceBooks] = useState<Book[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchBooks(controller.signal)
-      .then(setSourceBooks)
+    Promise.all([fetchBooks(controller.signal), fetchCategories(controller.signal)])
+      .then(([books, departmentCategories]) => {
+        setSourceBooks(books);
+        setCategories(departmentCategories);
+      })
       .catch((cause) => {
         if (cause instanceof DOMException && cause.name === "AbortError") return;
         setError(cause instanceof Error ? cause.message : "Unable to load the catalog.");
@@ -43,5 +47,22 @@ export function useCatalog() {
     }));
   }
 
-  return { state, update, books, visibleBooks, pageCount, safePage, reset, loading, error };
+  const categoryOptions = useMemo(
+    () => Array.from(new Set(sourceBooks.map((book) => book.category))).sort(),
+    [sourceBooks],
+  );
+
+  return {
+    state,
+    update,
+    books,
+    visibleBooks,
+    pageCount,
+    safePage,
+    reset,
+    loading,
+    error,
+    categories,
+    categoryOptions,
+  };
 }

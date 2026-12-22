@@ -19,6 +19,15 @@ export type Book = {
   crop: CSSProperties;
   badge?: Badge;
   stars: number;
+  inStock?: boolean;
+  stockQuantity?: number;
+  binding?: Binding;
+  languages?: Language[];
+};
+
+export type Category = {
+  name: string;
+  count: number;
 };
 
 export type Language = "khmer" | "english" | "bilingual";
@@ -36,6 +45,8 @@ export type CatalogState = {
   view: "grid" | "list";
   department: string;
   deptFilters: boolean;
+  category: string;
+  categoryFilters: boolean;
   chips: string[];
   saved: Record<string, boolean>;
   page: number;
