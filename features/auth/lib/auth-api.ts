@@ -125,13 +125,34 @@ export async function loginAccount(identifier: string, password: string): Promis
   return postAuth("login", { [identifierField]: identifier.trim(), password });
 }
 
-export function requestPasswordReset(_identifier: string): AuthResult {
-  return {
-    ok: false,
-    message: "Password reset is not available because the deployed backend does not expose a password-reset endpoint.",
-  };
+export async function requestPasswordReset(email: string): Promise<AuthResult> {
+  try {
+    const response = await fetch("/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      credentials: "include",
+    });
+    const payload = await readResponse(response);
+    if (!response.ok) return { ok: false, message: responseMessage(payload, "Unable to request password reset.") };
+    return { ok: true, message: responseMessage(payload, "If an account exists, password reset instructions have been sent.") };
+  } catch {
+    return { ok: false, message: "Unable to reach the authentication service." };
+  }
 }
 
-export async function resetAccountPassword(_identifier: string, _password: string): Promise<AuthResult> {
-  return { ok: false, message: "Password reset is not configured for the backend yet." };
+export async function resetAccountPassword(token: string, password: string): Promise<AuthResult> {
+  try {
+    const response = await fetch("/api/auth/reset-password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token, password }),
+      credentials: "include",
+    });
+    const payload = await readResponse(response);
+    if (!response.ok) return { ok: false, message: responseMessage(payload, "Unable to reset password.") };
+    return { ok: true, message: responseMessage(payload, "Password reset successfully.") };
+  } catch {
+    return { ok: false, message: "Unable to reach the authentication service." };
+  }
 }

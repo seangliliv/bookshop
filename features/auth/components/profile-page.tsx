@@ -12,12 +12,21 @@ type Profile = {
   created_at?: string;
 };
 
+declare global {
+  interface Window {
+    TelegramProfileCallback?: (user: Record<string, unknown>) => void;
+  }
+}
+
 export function ProfilePage() {
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [telegramMessage, setTelegramMessage] = useState("");
+  const [telegramBusy, setTelegramBusy] = useState(false);
+  const botUsername = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
 
   useEffect(() => {
     fetchProfile().then((result) => {
@@ -35,6 +44,57 @@ export function ProfilePage() {
     await logoutAccount();
     router.push("/login");
   }
+
+  async function unlinkTelegram() {
+    setTelegramBusy(true);
+    setTelegramMessage("");
+    try {
+      const response = await fetch("/api/auth/telegram/unlink", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        credentials: "include",
+      });
+      const payload = await response.json().catch(() => ({}));
+      setTelegramMessage(response.ok ? "Telegram account unlinked." : payload.detail || payload.message || "Unable to unlink Telegram.");
+    } catch {
+      setTelegramMessage("Unable to reach the authentication service.");
+    } finally {
+      setTelegramBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!profile || !botUsername) return;
+    window.TelegramProfileCallback = async (user) => {
+      setTelegramBusy(true);
+      setTelegramMessage("");
+      try {
+        const response = await fetch("/api/auth/telegram/link", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(user),
+          credentials: "include",
+        });
+        const payload = await response.json().catch(() => ({}));
+        setTelegramMessage(response.ok ? "Telegram account linked." : payload.detail || payload.message || "Unable to link Telegram.");
+      } catch {
+        setTelegramMessage("Unable to reach the authentication service.");
+      } finally {
+        setTelegramBusy(false);
+      }
+    };
+    const container = document.getElementById("telegram-profile-login");
+    if (!container) return;
+    container.innerHTML = "";
+    const script = document.createElement("script");
+    script.src = "https://telegram.org/js/telegram-widget.js?22";
+    script.async = true;
+    script.setAttribute("data-telegram-login", botUsername);
+    script.setAttribute("data-size", "large");
+    script.setAttribute("data-onauth", "TelegramProfileCallback(user)");
+    script.setAttribute("data-request-access", "write");
+    container.appendChild(script);
+  }, [profile, botUsername]);
 
   return (
     <main className="profile-page">
@@ -75,6 +135,18 @@ export function ProfilePage() {
                 </div>
               ) : null}
             </dl>
+            <section className="profile-telegram">
+              <h2>Telegram account</h2>
+              {botUsername ? (
+                <div id="telegram-profile-login" />
+              ) : (
+                <p className="profile-note">Configure NEXT_PUBLIC_TELEGRAM_BOT_USERNAME to enable linking.</p>
+              )}
+              <button className="profile-secondary" type="button" onClick={unlinkTelegram} disabled={telegramBusy}>
+                {telegramBusy ? "Processing…" : "Unlink Telegram"}
+              </button>
+              {telegramMessage ? <p className="profile-note" role="status">{telegramMessage}</p> : null}
+            </section>
             <div className="profile-actions">
               <Link className="profile-secondary" href="/orders">View orders</Link>
               <button className="profile-danger" type="button" onClick={logout} disabled={loggingOut}>

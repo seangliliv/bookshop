@@ -8,7 +8,6 @@ import { AuthLayout } from "./auth-layout";
 
 export function ForgotPasswordPage() {
   const [method, setMethod] = useState<"mobile" | "email">("mobile");
-  const [otpSent, setOtpSent] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -24,50 +23,38 @@ export function ForgotPasswordPage() {
       setSubmitting(false);
       return;
     }
-    if (otpSent) {
-      const otp = String(data.get("otp") || "").trim();
-      if (!/^\d{6}$/.test(otp)) {
-        setError("Enter the 6-digit demo OTP.");
-        setSubmitting(false);
-        return;
-      }
-      setMessage("Identity confirmed. Continue to create a new password.");
+    if (method === "mobile") {
+      setError("Mobile password reset is not available. Use Email Address.");
       setSubmitting(false);
       return;
     }
-    const result = requestPasswordReset(identifier);
-    sessionStorage.setItem("shine_bookshop_reset_identifier", identifier);
-    setMessage(result.message);
-    setOtpSent(true);
+    const result = await requestPasswordReset(identifier);
     setSubmitting(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    setMessage(result.message);
   }
 
   return (
     <AuthLayout variant="recovery" title="Forgot password?" subtitle="Enter your email and we’ll prepare reset instructions.">
       <div className="auth-recovery-tabs">
-        <button type="button" className={method === "mobile" ? "active" : ""} onClick={() => { setMethod("mobile"); setOtpSent(false); setMessage(""); }}>Cambodia Mobile (SMS / Telegram)</button>
-        <button type="button" className={method === "email" ? "active" : ""} onClick={() => { setMethod("email"); setOtpSent(false); setMessage(""); }}>Email Address</button>
+        <button type="button" className={method === "mobile" ? "active" : ""} onClick={() => { setMethod("mobile"); setMessage(""); setError(""); }}>Cambodia Mobile (SMS / Telegram)</button>
+        <button type="button" className={method === "email" ? "active" : ""} onClick={() => { setMethod("email"); setMessage(""); setError(""); }}>Email Address</button>
       </div>
       <form className="auth-form" onSubmit={submit}>
-        {!otpSent ? (
-          <label>
-            {method === "mobile" ? "Registered Mobile Number" : "Registered Email Address"}
-            <div className="auth-input-with-icon">
-              <span>{method === "mobile" ? "▥" : "@"}</span>
-              <input name="identifier" type={method === "email" ? "email" : "text"} inputMode={method === "mobile" ? "tel" : "email"} autoComplete={method === "email" ? "email" : "tel"} placeholder={method === "mobile" ? "+855 12 345 678" : "you@example.com"} required />
-            </div>
-          </label>
-        ) : (
-          <label>
-            6-Digit OTP Code
-            <input name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required />
-          </label>
-        )}
+        <label>
+          {method === "mobile" ? "Registered Mobile Number" : "Registered Email Address"}
+          <div className="auth-input-with-icon">
+            <span>{method === "mobile" ? "▥" : "@"}</span>
+            <input name="identifier" type={method === "email" ? "email" : "text"} inputMode={method === "mobile" ? "tel" : "email"} autoComplete={method === "email" ? "email" : "tel"} placeholder={method === "mobile" ? "+855 12 345 678" : "you@example.com"} required />
+          </div>
+        </label>
         {error ? <p className="auth-error" role="alert">{error}</p> : null}
         {message ? <p className="auth-success" role="status">{message}</p> : null}
-        {otpSent && message.includes("Identity confirmed") ? <Link className="auth-demo-link" href="/reset-password">Continue to reset password (demo)</Link> : null}
         <button className="auth-submit" type="submit" disabled={submitting}>
-          {submitting ? "Processing…" : otpSent ? "Verify 6-Digit OTP →" : "Send 6-Digit OTP Code →"}
+          {submitting ? "Sending…" : "Send Password Reset Instructions →"}
         </button>
       </form>
       <p className="auth-switch"><Link href="/login">← Remembered password? Back to Sign In</Link></p>
@@ -98,19 +85,18 @@ export function ResetPasswordPage() {
       return;
     }
 
-    const identifier = sessionStorage.getItem("shine_bookshop_reset_identifier") || "";
-    if (!identifier) {
-      setError("Start from Forgot password so we know which account to update.");
+    const token = new URLSearchParams(window.location.search).get("token") || "";
+    if (!token) {
+      setError("This reset link is missing its token.");
       return;
     }
     setSubmitting(true);
-    const result = await resetAccountPassword(identifier, password);
+    const result = await resetAccountPassword(token, password);
     setSubmitting(false);
     if (!result.ok) {
       setError(result.message);
       return;
     }
-    sessionStorage.removeItem("shine_bookshop_reset_identifier");
     setMessage(result.message);
     window.setTimeout(() => router.push("/login"), 800);
   }

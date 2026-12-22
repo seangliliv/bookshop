@@ -9,18 +9,35 @@ function backendUrl(path: string) {
     register: process.env.AUTH_REGISTER_PATH || "/api/auth/register",
     "verify-email": "/api/auth/verify-email",
     "verification-email": "/api/auth/verification-email",
+    "forgot-password": "/api/auth/forgot-password",
+    "reset-password": "/api/auth/reset-password",
+    "telegram/link": "/api/auth/telegram/link",
+    "telegram/unlink": "/api/auth/telegram/unlink",
+    "telegram/login": "/api/auth/telegram/login",
     me: "/api/auth/me",
     logout: "/api/auth/logout",
   };
-  const route = routes[path];
+  const actionKey = path.includes("/") ? path : path;
+  const route = routes[actionKey];
   if (!route) return "";
   return `${baseUrl}/${route.replace(/^\/+/, "")}`;
 }
 
 export async function POST(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
-  const action = path[0];
-  if (!["login", "register", "verify-email", "verification-email", "logout"].includes(action)) {
+  const action = path.join("/");
+  if (![
+    "login",
+    "register",
+    "verify-email",
+    "verification-email",
+    "forgot-password",
+    "reset-password",
+    "telegram/link",
+    "telegram/unlink",
+    "telegram/login",
+    "logout",
+  ].includes(action)) {
     return NextResponse.json({ message: "Unsupported auth action." }, { status: 404 });
   }
   const url = backendUrl(action);

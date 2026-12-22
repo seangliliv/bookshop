@@ -180,6 +180,9 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .profile-details div { display: grid; grid-template-columns: 180px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid #ece8df; }
 .profile-details dt { color: var(--muted); font-size: 12px; }
 .profile-details dd { margin: 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.profile-telegram { margin-top: 28px; padding-top: 20px; border-top: 1px solid #ece8df; }
+.profile-telegram h2 { margin: 0 0 14px; font-family: "Playfair Display", serif; font-size: 20px; }
+.profile-telegram .profile-secondary { margin-top: 12px; }
 
 @media (max-width: 600px) {
  .profile-page { margin: 24px auto; padding: 0 16px; }
