@@ -32,11 +32,9 @@ export function SiteHeader({
       <div className="topbar">
         <span className="soft">⌂ Nationwide Delivery</span>
         <span className="promo">
-          Free delivery across Phnom Penh on orders over $25 | Instant payment with Bakong KHQR
+          Free delivery across Phnom Penh on orders over ៛100,000 | Instant payment with Bakong KHQR
         </span>
-        <span className="pill">
-          <b>USD</b> <span className="dim">/</span> <span className="soft">KHR (៛)</span>
-        </span>
+        <span className="pill"><b>KHR (៛)</b></span>
         <span className="lang">
           <b>EN</b> <span className="dim">|</span> <span className="soft khmer">ខ្មែរ</span>
         </span>

@@ -124,7 +124,7 @@ export const DEPARTMENTS = [
   { name: "Comics & Graphic Novels", count: 11 },
 ];
 
-export const INITIAL_CHIPS = ["Khmer History", "In Stock", "Under $20"];
+export const INITIAL_CHIPS = ["Khmer History", "In Stock", "Under ៛80,000"];
 
 export const FACETS: Record<string, BookFacets> = {
   "a-history-of-cambodia": { languages: ["khmer", "english"], binding: "paperback" },
@@ -150,8 +150,8 @@ export const DEFAULT_CATALOG_STATE = {
   saved: {},
   page: 1,
   perPage: 8,
-  minPrice: "5",
-  maxPrice: "25",
+  minPrice: "20000",
+  maxPrice: "100000",
   appliedRange: null,
   inStock: true,
   express: false,

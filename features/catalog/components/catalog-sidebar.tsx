@@ -74,7 +74,7 @@ export function CatalogSidebar({ state, update, reset, departments, categoryOpti
 
       <div className="price-label">
         <h3 style={{ marginBottom: 0 }}>PRICE SPECTRUM</h3>
-        <b>$0 - $50 USD</b>
+        <b>៛0 - ៛200,000</b>
       </div>
       <div className="track" aria-hidden>
         <div className="bar" />
@@ -84,7 +84,7 @@ export function CatalogSidebar({ state, update, reset, departments, categoryOpti
       </div>
       <form className="price-row" onSubmit={applyPriceRange}>
         <label className="money">
-          $<input
+          ៛<input
             aria-label="Minimum price"
             value={state.minPrice}
             onChange={(event) => update("minPrice", event.target.value)}
@@ -92,7 +92,7 @@ export function CatalogSidebar({ state, update, reset, departments, categoryOpti
         </label>
         <span>—</span>
         <label className="money">
-          $<input
+          ៛<input
             aria-label="Maximum price"
             value={state.maxPrice}
             onChange={(event) => update("maxPrice", event.target.value)}

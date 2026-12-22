@@ -10,11 +10,11 @@ import { useCart } from "../cart-provider";
 
 const PROMO_CODES = {
   BOOK10: { type: "percentage", value: 10 },
-  SAVE5: { type: "fixed", value: 5, minimumSubtotal: 30 },
+  SAVE5: { type: "fixed", value: 20000, minimumSubtotal: 120000 },
 } as const;
 
-const FREE_DELIVERY_THRESHOLD = 25;
-const DELIVERY_FEE = 1.5;
+const FREE_DELIVERY_THRESHOLD = 100000;
+const DELIVERY_FEE = 6000;
 
 type PromoCode = keyof typeof PROMO_CODES;
 
@@ -202,7 +202,7 @@ export default function CartPage() {
                 <strong>{formatMoney(total)}</strong>
               </div>
               <p className="cart-delivery-note">
-                Free delivery across Phnom Penh on orders over $25.
+                Free delivery across Phnom Penh on orders over ៛100,000.
               </p>
               <button
                 className="cart-checkout"
