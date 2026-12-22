@@ -130,7 +130,6 @@ export default function CartPage() {
                       <button
                         type="button"
                         aria-label={`Decrease ${book.title} quantity`}
-                        disabled={quantity <= 1}
                         onClick={() => setQuantity(book.id, quantity - 1)}
                       >
                         −
@@ -139,6 +138,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         aria-label={`Increase ${book.title} quantity`}
+                        disabled={quantity >= 99}
                         onClick={() => setQuantity(book.id, quantity + 1)}
                       >
                         +

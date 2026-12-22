@@ -83,7 +83,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
 
   function setQuantity(bookId: string, quantity: number) {
-    if (!Number.isInteger(quantity) || quantity < 1) return;
+    if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) return;
+    if (quantity === 0) {
+      removeItem(bookId);
+      return;
+    }
     setItems((current) =>
       current.map((line) => (line.bookId === bookId ? { ...line, quantity } : line)),
     );

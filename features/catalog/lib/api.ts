@@ -1,9 +1,13 @@
-import type { Badge, Book } from "../types";
+import type { Badge, Binding, Book, Category, Language } from "../types";
 
-const API_URL = (
+const BACKEND_API_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
   "https://bookshop-bakong-khqr-backend.vercel.app"
 ).replace(/\/$/, "");
+
+function apiUrl(path: string) {
+  return typeof window === "undefined" ? `${BACKEND_API_URL}${path}` : `/api/catalog${path.replace(/^\/api/, "")}`;
+}
 
 type ApiBook = {
   id: string;
@@ -18,6 +22,10 @@ type ApiBook = {
   cover: string;
   badge?: Badge | null;
   stars: number;
+  in_stock?: boolean;
+  stock_quantity?: number;
+  binding?: Binding;
+  languages?: Language[];
 };
 
 const CROPS: Record<string, Book["crop"]> = {
@@ -36,19 +44,36 @@ function toBook(item: ApiBook): Book {
     ...item,
     was: item.was ?? undefined,
     badge: item.badge ?? undefined,
+    inStock: item.in_stock,
+    stockQuantity: item.stock_quantity,
+    binding: item.binding,
+    languages: item.languages,
     crop: CROPS[item.id] ?? { height: "100%", width: "100%", left: 0, top: 0 },
   };
 }
 
-export async function fetchBooks(signal?: AbortSignal): Promise<Book[]> {
-  const response = await fetch(`${API_URL}/api/books`, { cache: "no-store", signal });
+export async function fetchBooks(
+  signal?: AbortSignal,
+  filters: { department?: string; category?: string } = {},
+): Promise<Book[]> {
+  const params = new URLSearchParams();
+  if (filters.department) params.set("department", filters.department);
+  if (filters.category) params.set("category", filters.category);
+  const query = params.toString();
+  const response = await fetch(apiUrl(`/api/books${query ? `?${query}` : ""}`), { cache: "no-store", signal });
   if (!response.ok) throw new Error(`Unable to load books (${response.status})`);
   const items = (await response.json()) as ApiBook[];
   return items.map(toBook);
 }
 
+export async function fetchCategories(signal?: AbortSignal): Promise<Category[]> {
+  const response = await fetch(apiUrl("/api/categories"), { cache: "no-store", signal });
+  if (!response.ok) throw new Error(`Unable to load categories (${response.status})`);
+  return (await response.json()) as Category[];
+}
+
 export async function fetchBook(id: string, signal?: AbortSignal): Promise<Book | null> {
-  const response = await fetch(`${API_URL}/api/books/${encodeURIComponent(id)}`, { cache: "no-store", signal });
+  const response = await fetch(apiUrl(`/api/books/${encodeURIComponent(id)}`), { cache: "no-store", signal });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Unable to load book (${response.status})`);
   return toBook((await response.json()) as ApiBook);

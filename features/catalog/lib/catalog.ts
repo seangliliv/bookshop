@@ -18,6 +18,7 @@ export function filterAndSortBooks(books: Book[], state: CatalogState): Book[] {
       return false;
     }
     if (state.deptFilters && book.department !== state.department) return false;
+    if (state.categoryFilters && state.category !== "all" && book.category !== state.category) return false;
     if (
       state.appliedRange &&
       (book.price < state.appliedRange[0] || book.price > state.appliedRange[1])
@@ -27,8 +28,10 @@ export function filterAndSortBooks(books: Book[], state: CatalogState): Book[] {
     if (!state.inStock && !state.express && !state.preorder) return false;
 
     const facets = FACETS[book.id];
-    if (!languages.some((language) => facets.languages.includes(language))) return false;
-    if (!bindings.includes(facets.binding)) return false;
+    const bookLanguages = book.languages ?? facets?.languages ?? [];
+    const bookBinding = book.binding ?? facets?.binding;
+    if (languages.length > 0 && !languages.some((language) => bookLanguages.includes(language))) return false;
+    if (bindings.length > 0 && (!bookBinding || !bindings.includes(bookBinding))) return false;
     if (state.minRating != null && book.rating < state.minRating) return false;
     if (
       state.chips.includes("Khmer History") &&

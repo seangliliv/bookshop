@@ -11,7 +11,19 @@ import { useCatalog } from "../hooks/use-catalog";
 import { useCart } from "@/features/cart/cart-provider";
 
 export default function CatalogPage() {
-  const { state, update, books, visibleBooks, pageCount, safePage, reset, loading, error } = useCatalog();
+  const {
+    state,
+    update,
+    books,
+    visibleBooks,
+    pageCount,
+    safePage,
+    reset,
+    loading,
+    error,
+    categories,
+    categoryOptions,
+  } = useCatalog();
   const { addItem } = useCart();
 
   function handleAddToCart(book: (typeof books)[number]) {
@@ -21,12 +33,18 @@ export default function CatalogPage() {
 
   return (
     <>
-      <SiteHeader state={state} update={update} />
+      <SiteHeader state={state} update={update} departments={categories} />
       <CatalogIntro />
       <CatalogToolbar state={state} count={books.length} update={update} />
 
       <div className="workspace">
-        <CatalogSidebar state={state} update={update} reset={reset} />
+        <CatalogSidebar
+          state={state}
+          update={update}
+          reset={reset}
+          departments={categories}
+          categoryOptions={categoryOptions}
+        />
         <section id="catalog">
           {loading ? (
             <div className="zero"><h2>Loading the catalog…</h2></div>

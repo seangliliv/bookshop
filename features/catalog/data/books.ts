@@ -144,6 +144,8 @@ export const DEFAULT_CATALOG_STATE = {
   view: "grid",
   department: "Southeast Asian History",
   deptFilters: false,
+  category: "all",
+  categoryFilters: false,
   chips: INITIAL_CHIPS,
   saved: {},
   page: 1,
