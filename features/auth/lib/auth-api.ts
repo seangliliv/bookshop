@@ -3,110 +3,95 @@ export type AuthResult = {
   message: string;
 };
 
-type StoredAccount = {
-  name: string;
-  email: string;
-  phone?: string;
-  passwordHash: string;
-};
+const SESSION_KEY = "shine_bookshop_session";
+const TOKEN_KEY = "shine_bookshop_access_token";
 
-const ACCOUNTS_KEY = "shine_bookshop_demo_accounts";
-const SESSION_KEY = "shine_bookshop_demo_session";
+type ApiPayload = Record<string, unknown>;
 
-async function hashPassword(password: string): Promise<string> {
-  const bytes = new TextEncoder().encode(password);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
-}
-
-function readAccounts(): StoredAccount[] {
+async function readResponse(response: Response): Promise<ApiPayload> {
+  const text = await response.text();
+  if (!text) return {};
   try {
-    return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]") as StoredAccount[];
+    return JSON.parse(text) as ApiPayload;
   } catch {
-    return [];
+    return { message: text };
   }
 }
 
-function writeAccounts(accounts: StoredAccount[]) {
-  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+function nestedValue(payload: ApiPayload, keys: string[]): unknown {
+  for (const key of keys) {
+    if (payload[key] !== undefined && payload[key] !== null) return payload[key];
+  }
+  const data = payload.data;
+  if (data && typeof data === "object") {
+    for (const key of keys) {
+      const value = (data as ApiPayload)[key];
+      if (value !== undefined && value !== null) return value;
+    }
+  }
+  return undefined;
+}
+
+function responseMessage(payload: ApiPayload, fallback: string): string {
+  const detail = payload.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && detail[0] && typeof detail[0] === "object") {
+    const item = detail[0] as ApiPayload;
+    if (typeof item.msg === "string") return item.msg;
+  }
+  const message = nestedValue(payload, ["message", "detail"]);
+  return typeof message === "string" ? message : fallback;
+}
+
+function saveSession(payload: ApiPayload) {
+  const token = nestedValue(payload, ["access_token", "accessToken", "token"]);
+  const user = nestedValue(payload, ["user", "account", "profile"]);
+  if (typeof token === "string") localStorage.setItem(TOKEN_KEY, token);
+  if (user && typeof user === "object") localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+}
+
+async function postAuth(action: "login" | "register", body: ApiPayload): Promise<AuthResult & { payload?: ApiPayload }> {
+  try {
+    const response = await fetch(`/api/auth/${action}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const payload = await readResponse(response);
+    if (!response.ok) {
+      return { ok: false, message: responseMessage(payload, `Authentication request failed (${response.status}).`) };
+    }
+    saveSession(payload);
+    return { ok: true, message: responseMessage(payload, action === "login" ? "Signed in successfully." : "Account created successfully."), payload };
+  } catch {
+    return { ok: false, message: "Unable to reach the authentication service." };
+  }
 }
 
 export async function registerAccount(
-  name: string,
+  _name: string,
   email: string,
   password: string,
-  phone?: string,
+  _phone?: string,
 ): Promise<AuthResult> {
-  const normalizedEmail = email.trim().toLowerCase();
-  const accounts = readAccounts();
-
-  if (accounts.some((account) => account.email === normalizedEmail)) {
-    return { ok: false, message: "An account with this email already exists." };
-  }
-
-  accounts.push({
-    name: name.trim(),
-    email: normalizedEmail,
-    phone: phone?.trim() || undefined,
-    passwordHash: await hashPassword(password),
+  return postAuth("register", {
+    email: email.trim().toLowerCase(),
+    password,
   });
-  writeAccounts(accounts);
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ name: name.trim(), email: normalizedEmail }));
-
-  return { ok: true, message: "Account created successfully." };
 }
 
-export async function loginAccount(email: string, password: string): Promise<AuthResult> {
-  const account = readAccounts().find(
-    (item) => item.email === email.trim().toLowerCase(),
-  );
-
-  if (!account || account.passwordHash !== await hashPassword(password)) {
-    return { ok: false, message: "Email or password is incorrect." };
-  }
-
-  localStorage.setItem(
-    SESSION_KEY,
-    JSON.stringify({ name: account.name, email: account.email }),
-  );
-  return { ok: true, message: "Signed in successfully." };
+export async function loginAccount(identifier: string, password: string): Promise<AuthResult> {
+  const identifierField = process.env.NEXT_PUBLIC_AUTH_LOGIN_IDENTIFIER_FIELD || "email";
+  return postAuth("login", { [identifierField]: identifier.trim(), password });
 }
 
-export function requestPasswordReset(identifier: string): AuthResult {
-  const normalizedIdentifier = identifier.trim().toLowerCase();
-  const exists = readAccounts().some(
-    (account) =>
-      account.email === normalizedIdentifier ||
-      account.phone?.replace(/\s/g, "") === normalizedIdentifier.replace(/\s/g, ""),
-  );
-
+export function requestPasswordReset(_identifier: string): AuthResult {
   return {
-    ok: true,
-    message: exists
-      ? "If that account exists, password reset instructions are ready."
-      : "If that account exists, password reset instructions have been sent.",
+    ok: false,
+    message: "Forgot-password is not part of the register/login integration yet.",
   };
 }
 
-export async function resetAccountPassword(
-  identifier: string,
-  password: string,
-): Promise<AuthResult> {
-  const normalizedIdentifier = identifier.trim().toLowerCase();
-  const accounts = readAccounts();
-  const account = accounts.find(
-    (item) =>
-      item.email === normalizedIdentifier ||
-      item.phone?.replace(/\s/g, "") === normalizedIdentifier.replace(/\s/g, ""),
-  );
-
-  if (!account) {
-    return { ok: false, message: "Account could not be found." };
-  }
-
-  account.passwordHash = await hashPassword(password);
-  writeAccounts(accounts);
-  return { ok: true, message: "Password updated successfully." };
+export async function resetAccountPassword(_identifier: string, _password: string): Promise<AuthResult> {
+  return { ok: false, message: "Password reset is not configured for the backend yet." };
 }

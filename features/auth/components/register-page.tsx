@@ -1,20 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { registerAccount } from "../lib/auth-api";
 import { AuthLayout } from "./auth-layout";
 import { SocialAuthActions } from "./social-auth-actions";
 
 export function RegisterPage() {
-  const router = useRouter();
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setMessage("");
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name") || "").trim();
     const email = String(data.get("email") || "").trim();
@@ -25,8 +25,8 @@ export function RegisterPage() {
       setError("Please complete all fields.");
       return;
     }
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    if (password.length < 12) {
+      setError("Password must be at least 12 characters.");
       return;
     }
     if (password !== confirmPassword) {
@@ -42,7 +42,7 @@ export function RegisterPage() {
       setError(result.message);
       return;
     }
-    router.push("/");
+    setMessage(result.message);
   }
 
   return (
@@ -64,13 +64,15 @@ export function RegisterPage() {
         </label>
         <label>
           Password *
-          <input name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" required />
+          <input name="password" type="password" autoComplete="new-password" placeholder="At least 12 characters" required />
         </label>
         <label>
           Confirm Password *
           <input name="confirmPassword" type="password" autoComplete="new-password" placeholder="Repeat your password" required />
         </label>
         {error ? <p className="auth-error" role="alert">{error}</p> : null}
+        {message ? <p className="auth-success" role="status">{message}</p> : null}
+        {message ? <Link className="auth-demo-link" href="/login">Continue to Sign In</Link> : null}
         <button className="auth-submit" type="submit" disabled={submitting}>
           {submitting ? "Creating account…" : "Create Account & Claim 10% Welcome Gift →"}
         </button>
