@@ -39,6 +39,13 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
     });
     const responseBody = await upstream.text();
     const contentType = upstream.headers.get("content-type") || "";
+    if (!upstream.ok) {
+      console.error("Authentication backend returned an error", {
+        action,
+        status: upstream.status,
+        url,
+      });
+    }
     const isCloudflareChallenge =
       (contentType.includes("text/html") || responseBody.includes("Just a moment")) &&
       (responseBody.includes("cdn-cgi/challenge-platform") || responseBody.includes("cf_chl_opt"));
