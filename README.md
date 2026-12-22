@@ -17,10 +17,13 @@
 - `features/auth/` contains login, registration, and password-recovery UI boundaries.
 - `public/` contains static images and book covers.
 
-The auth screens currently use a browser-local demo implementation. Accounts
-and the active session are stored in local storage; this is for frontend
-development only and must be replaced with the production authentication API
-before release.
+The login and registration screens use a same-origin Next.js auth proxy that
+forwards requests to the configured production authentication API. Configure
+backend routes and the login identifier field through `.env.local.example`.
+Successful login/register responses can provide an access token and user object
+under common response fields; these are stored in browser local storage.
+Forgot-password and reset-password remain to be connected to their backend
+endpoints.
 
 The corresponding routes are available in `app/checkout`, `app/payment`,
 `app/orders`, `app/login`, `app/register`, `app/forgot-password`, and
