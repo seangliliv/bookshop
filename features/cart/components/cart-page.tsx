@@ -204,12 +204,7 @@ export default function CartPage() {
               <p className="cart-delivery-note">
                 Free delivery across Phnom Penh on orders over ៛100,000.
               </p>
-              <button
-                className="cart-checkout"
-                type="button"
-                disabled
-                aria-describedby="cart-checkout-status"
-              >
+              <Link className="cart-checkout" href="/checkout">
                 Proceed to Checkout
                 <svg
                   aria-hidden="true"
@@ -226,8 +221,7 @@ export default function CartPage() {
                     strokeLinejoin="round"
                   />
                 </svg>
-              </button>
-              <p id="cart-checkout-status">Checkout is not available yet.</p>
+              </Link>
             </aside>
           </div>
         )}
