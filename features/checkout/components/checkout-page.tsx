@@ -10,6 +10,7 @@ import type { Book, CatalogState, UpdateCatalogState } from "@/features/catalog/
 import { DEFAULT_CATALOG_STATE } from "@/features/catalog/data/books";
 import { SiteNavigation } from "@/features/catalog/components/site-navigation";
 import { SiteFooter } from "@/features/catalog/components/site-footer";
+import { fetchProfile } from "@/features/auth/lib/auth-api";
 
 const DELIVERY_OPTIONS = [
   { id: "express", name: "Phnom Penh Express (Same Day)", detail: "Order before 2:00 PM for same-day courier delivery", fee: 6000, badge: "RECOMMENDED" },
@@ -27,6 +28,7 @@ export function CheckoutPage() {
   const [promoApplied, setPromoApplied] = useState(false);
   const [promoMessage, setPromoMessage] = useState("");
   const [footerState, setFooterState] = useState<CatalogState>(DEFAULT_CATALOG_STATE);
+  const [customer, setCustomer] = useState({ fullName: "", email: "", phone: "" });
 
   const updateFooter: UpdateCatalogState = (key, value) => {
     setFooterState((current) => ({ ...current, [key]: value }));
@@ -40,6 +42,68 @@ export function CheckoutPage() {
       .finally(() => setCatalogLoading(false));
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    function profileValue(profile: Record<string, unknown>, keys: string[]): string {
+      for (const key of keys) {
+        const value = profile[key];
+        if (typeof value === "string" && value.trim()) return value.trim();
+      }
+      for (const containerKey of ["user", "account", "profile", "data"]) {
+        const container = profile[containerKey];
+        if (container && typeof container === "object") {
+          const nested = profileValue(container as Record<string, unknown>, keys);
+          if (nested) return nested;
+        }
+      }
+      return "";
+    }
+
+    function localPhone(value: string) {
+      let phone = value.replace(/[^\d+]/g, "");
+      phone = phone.replace(/^\+855/, "").replace(/^855/, "");
+      return phone.replace(/^0/, "").trim();
+    }
+
+    let saved: Partial<typeof customer> = {};
+    try {
+      saved = JSON.parse(localStorage.getItem("shine-checkout-contact") || "{}") as Partial<typeof customer>;
+    } catch {
+      saved = {};
+    }
+
+    fetchProfile().then((result) => {
+      let sessionProfile: Record<string, unknown> = {};
+      try {
+        sessionProfile = JSON.parse(localStorage.getItem("shine_bookshop_session") || "{}") as Record<string, unknown>;
+      } catch {
+        sessionProfile = {};
+      }
+      const profile = result.ok && result.profile ? result.profile : sessionProfile;
+
+      const profileName = profileValue(profile, ["full_name", "fullName", "name", "display_name", "username"]);
+      const profileEmail = profileValue(profile, ["email", "mail"]);
+      const profilePhone = profileValue(profile, ["phone", "phone_number", "phoneNumber", "mobile", "tel"]);
+
+      setCustomer({
+        fullName: saved.fullName || profileName,
+        email: saved.email || profileEmail,
+        phone: saved.phone || localPhone(profilePhone),
+      });
+    });
+  }, []);
+
+  function updateCustomer(field: keyof typeof customer, value: string) {
+    setCustomer((current) => {
+      const next = { ...current, [field]: value };
+      try {
+        localStorage.setItem("shine-checkout-contact", JSON.stringify(next));
+      } catch {
+        // Checkout can continue when browser storage is unavailable.
+      }
+      return next;
+    });
+  }
 
   const cartLines = useMemo(
     () =>
@@ -120,19 +184,19 @@ export function CheckoutPage() {
             <section className="checkout-section">
               <div className="checkout-section-title"><span>01</span><h2>Customer Information</h2><small>Required</small></div>
               <div className="checkout-fields checkout-contact">
-                <label><span>Full Name</span><input name="fullName" type="text" autoComplete="name" defaultValue="Sophina Chan" required /></label>
-                <label><span>Phone Number <small>(Cambodia)</small></span><div className="checkout-phone"><b>+855</b><input name="phone" type="tel" defaultValue="12 345 678" required /></div></label>
-                <label><span>Email Address</span><input name="email" type="email" autoComplete="email" defaultValue="sophina.chan@example.com" required /></label>
+                <label><span>Full Name</span><input name="fullName" type="text" autoComplete="name" value={customer.fullName} onChange={(event) => updateCustomer("fullName", event.target.value)} required /></label>
+                <label><span>Phone Number <small>(Cambodia)</small></span><div className="checkout-phone"><b>+855</b><input name="phone" type="tel" autoComplete="tel" value={customer.phone} onChange={(event) => updateCustomer("phone", event.target.value)} required /></div></label>
+                <label><span>Email Address</span><input name="email" type="email" autoComplete="email" value={customer.email} onChange={(event) => updateCustomer("email", event.target.value)} required /></label>
               </div>
             </section>
 
             <section className="checkout-section">
               <div className="checkout-section-title"><span>02</span><h2>Delivery Address</h2><small>◎ Kingdom of Cambodia</small></div>
               <div className="checkout-fields checkout-address">
-                <label><span>Province / City</span><select name="province" defaultValue="Phnom Penh"><option>Phnom Penh</option><option>Siem Reap</option><option>Kandal</option><option>Battambang</option></select></label>
-                <label><span>District / Khan</span><select name="district" defaultValue="Khan Chamkarmon"><option>Khan Chamkarmon</option><option>Khan Daun Penh</option><option>Khan Sen Sok</option></select></label>
-                <label><span>Commune / Sangkat</span><select name="commune" defaultValue="Sangkat Boeung Keng Kang"><option>Sangkat Boeung Keng Kang</option><option>Sangkat Tonle Bassac</option><option>Sangkat Olympic</option></select></label>
-                <label><span>Village / Phum</span><select name="village" defaultValue="Phum 3"><option>Phum 3</option><option>Phum 1</option><option>Phum 2</option></select></label>
+                <label><span>Province / City</span><input name="province" type="text" defaultValue="Phnom Penh" required /></label>
+                <label><span>District / Khan</span><input name="district" type="text" defaultValue="Khan Chamkarmon" required /></label>
+                <label><span>Commune / Sangkat</span><input name="commune" type="text" defaultValue="Sangkat Boeung Keng Kang" required /></label>
+                <label><span>Village / Phum</span><input name="village" type="text" defaultValue="Phum 3" required /></label>
                 <label className="checkout-span-2"><span>Detailed Street &amp; House Address</span><textarea name="address" rows={2} defaultValue="No. 42, Street 310, near Wat Lanka" required /></label>
                 <label className="checkout-span-2"><span>Delivery Instructions <small>(Optional)</small></span><textarea name="deliveryNotes" rows={2} defaultValue="Please call upon arrival at the gate." /></label>
               </div>

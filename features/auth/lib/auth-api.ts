@@ -109,15 +109,33 @@ async function postAuth(action: "login" | "register", body: ApiPayload): Promise
 }
 
 export async function registerAccount(
-  _name: string,
+  name: string,
   email: string,
   password: string,
-  _phone?: string,
+  phone?: string,
 ): Promise<AuthResult> {
-  return postAuth("register", {
+  const result = await postAuth("register", {
     email: email.trim().toLowerCase(),
     password,
   });
+  if (result.ok) {
+    try {
+      const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || "{}") as ApiPayload;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        ...existing,
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone?.trim() || "",
+      }));
+    } catch {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone?.trim() || "",
+      }));
+    }
+  }
+  return result;
 }
 
 export async function loginAccount(identifier: string, password: string): Promise<AuthResult> {
